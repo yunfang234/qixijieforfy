@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playwrite+DK+Uloopet:wght@100..400&family=ZCOOL+XiaoWei&display=swap"
+        rel="stylesheet">
+
+    <meta charset="utf-8">
+    <title>七夕快乐</title>
+    <style>
+        body {
+            background-image: url('tupian.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .valentine {
+            position: relative;
+            animation: up 3s linear infinite;
+            cursor: pointer;
+        }
+
+        @keyframes up {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .envelope {
+            width: 450px;
+            height: 300px;
+            background-color: #f08080;
+            position: relative;
+        }
+
+        .envelope::before {
+            content: "";
+            width: 318px;
+            height: 318px;
+            background-color: #f08080;
+            position: absolute;
+            transform: rotate(-45deg);
+            transform-origin: 0 0;
+            border-top-right-radius: 30px;
+        }
+
+        .front {
+            width: 0;
+            height: 0;
+            border-top: 143px solid transparent;
+            border-bottom: 150px solid transparent;
+            border-right: 270px solid #f4978e;
+            position: absolute;
+            top: 6px;
+            left: 180px;
+        }
+
+        .front::before {
+            content: "";
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-top: 293px solid transparent;
+            border-left: 450px solid #f8ad9d;
+            top: -142px;
+            left: -180px;
+        }
+
+        .card {
+            width: 410px;
+            height: 255px;
+            background-color: #eae2b7;
+            position: absolute;
+            top: 6px;
+            left: 20px;
+            box-shadow: -5px -5px 100px rgb(0 0 0/0.4);
+        }
+
+        .txt {
+            padding: 30px;
+            color: #58142d;
+            font-size: 20px;
+            font-family: 'ZCOOL XiaoWei', sans-serif;
+        }
+
+        .txt .right-align {
+            display: block;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .shadow {
+            width: 495px;
+            height: 38px;
+            background: rgb(0 0 0/0.3);
+            position: absolute;
+            bottom: 120px;
+            border-radius: 50%;
+            animation: shadow-size 3s linear infinite;
+        }
+
+        .letter-paragraph {
+            text-indent: 2em;
+            display: inline-block;
+        }
+
+        @keyframes shadow-size {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(0.85); }
+        }
+
+        /* 音乐链接样式 - 修改为独立于信封的定位 */
+        .music-link-container {
+            position: absolute;
+            top: calc(50% + 220px); /* 固定在信封下方 */
+            text-align: center;
+            display: none; /* 初始隐藏，文字显示完后出现 */
+            z-index: 100; /* 确保在最上层显示 */
+        }
+
+        .music-link {
+            color: #58142d;
+            font-family: 'ZCOOL XiaoWei', sans-serif;
+            font-size: 18px;
+            text-decoration: underline;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 4px;
+        }
+
+        .music-link:hover {
+            color: #d62828;
+            transform: scale(1.05);
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+</head>
+
+
+<body>
+    <div class="container">
+        <div class="valentine">
+            <div class="envelope"></div>
+            <div class="card">
+                <div class="txt"></div>
+            </div>
+            <div class="front"></div>
+        </div>
+        <div class="shadow"></div>
+        
+        <!-- 音乐链接容器移到valentine外面，确保独立显示 -->
+        <div class="music-link-container">
+            <span class="music-link">哎呀，彩蛋被你发现了，点之前要小心哦</span>
+        </div>
+    </div>
+
+    <!-- 背景音乐 -->
+    <audio src="music.MP3" id="backgroundMusic" hidden="true" loop="true"></audio>
+    
+    <!-- 指定音乐文件 -->
+    <audio src="special_music.mp3" id="specialMusic" hidden="true" loop="true"></think>
+
+<script>
+    let isTyping = false;
+    let typingTimer = null;
+    let isSpecialMusicPlaying = false;
+    let musicLinkShown = false; // 标记音乐链接是否已显示
+
+    $(".valentine").mouseenter(function () {
+        if (isTyping || $(".card").css("top") === "-200px") return;
+
+        $(".card").stop().animate({
+            top: "-200px"
+        }, "slow");
+
+        clearInterval(typingTimer);
+        isTyping = true;
+        typewriter();
+        
+        // 尝试播放背景音乐
+        if ($("#backgroundMusic")[0].paused && !isSpecialMusicPlaying) {
+            $("#backgroundMusic")[0].play().catch(err => {
+                console.log('需要用户交互才能播放背景音乐:', err);
+            });
+        }
+    });
+
+    $(".valentine").mouseleave(function () {
+        if ($(".card").css("top") === "6px") return;
+
+        $(".card").stop().animate({
+            top: "6px"
+        }, "slow");
+
+        clearInterval(typingTimer);
+        isTyping = false;
+        
+        // 不再隐藏音乐链接
+        // 移除了之前的$(".music-link-container").hide()代码
+    });
+
+    function typewriter() {
+        const el = $(".txt");
+        const str = "To 梁莉 :<br><br>相处一月，好多话想说，现在却只写了一句 “我喜欢你”。第一次过七夕，第一次写情书，第一次想和一个人走下去。遇见你，是我的荣幸。想和你，一起逛热闹的街，看傍晚的电影，把一瞬心动变成长久陪伴。<br><br><span class='right-align'>From 方云</span>";
+
+        let progress = 0;
+        el.html("");
+        clearInterval(typingTimer);
+
+        typingTimer = setInterval(function () {
+            if (progress >= str.length) {
+                clearInterval(typingTimer);
+                isTyping = false;
+                
+                // 文字显示完成后显示音乐链接，且只显示一次
+                if (!musicLinkShown) {
+                    $(".music-link-container").fadeIn(1000);
+                    musicLinkShown = true;
+                }
+                return;
+            }
+
+            if (str[progress] === '<') {
+                const closeTagIndex = str.indexOf('>', progress) + 1;
+                el.html(str.substring(0, closeTagIndex));
+                progress = closeTagIndex;
+            } else {
+                el.html(str.substring(0, progress + 1));
+                progress++;
+            }
+        }, 100);
+    }
+
+    // 音乐链接点击事件
+    $(".music-link").click(function() {
+        const backgroundMusic = $("#backgroundMusic")[0];
+        const specialMusic = $("#specialMusic")[0];
+        
+        // 关闭背景音乐
+        backgroundMusic.pause();
+        backgroundMusic.currentTime = 0;
+        
+        // 播放/暂停指定音乐
+        if (isSpecialMusicPlaying) {
+            specialMusic.pause();
+            isSpecialMusicPlaying = false;
+            $(this).text("耳朵被辣到了，但是再辣一下");
+        } else {
+            specialMusic.play().catch(err => {
+                console.log('播放专属音乐失败:', err);
+                alert('请允许播放音乐');
+                specialMusic.play();
+            });
+            isSpecialMusicPlaying = true;
+            $(this).text("暂停播放");
+        }
+    });
+
+    // 允许用户点击页面任意位置播放音频（解决自动播放限制）
+    document.addEventListener('click', function() {
+        const backgroundMusic = $("#backgroundMusic")[0];
+        if (backgroundMusic.paused && !isSpecialMusicPlaying) {
+            backgroundMusic.play().catch(err => console.log('播放背景音乐失败:', err));
+        }
+    }, { once: true });
+</script>
+</body>
+</html>
